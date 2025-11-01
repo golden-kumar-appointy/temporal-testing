@@ -21,17 +21,17 @@ import (
 var (
 	SloGauge = prometheus.NewGauge(prometheus.GaugeOpts{
 		Name: "temporal_slo_percentage",
-		Help: "Percentage of successful workflow executions completed within " + config.X.String(),
+		Help: "Percentage of successful workflow executions completed within " + config.Numerator.String(),
 	})
 
 	SuccessfulWorkflowsGauge = prometheus.NewGauge(prometheus.GaugeOpts{
 		Name: "temporal_slo_successful_workflows",
-		Help: "Number of successful workflows completed within " + config.X.String() + " in the last " + config.Y.String(),
+		Help: "Number of successful workflows completed within " + config.Numerator.String() + " in the last " + config.Denominator.String(),
 	})
 
 	TotalWorkflowsGauge = prometheus.NewGauge(prometheus.GaugeOpts{
 		Name: "temporal_slo_total_workflows",
-		Help: "Total number of completed workflows started in the last " + config.Y.String(),
+		Help: "Total number of completed workflows started in the last " + config.Denominator.String(),
 	})
 )
 
@@ -97,8 +97,8 @@ func GetSLO(ctx context.Context, esClient *elasticsearch.Client, indexName strin
 	}
 
 	fmt.Printf("SLO Calculation:\n")
-	fmt.Printf("  Workflows completed within %s: %d\n", config.X, numeratorCount)
-	fmt.Printf("  Total completed workflows started in last %s: %d\n", config.Y, denominatorCount)
+	fmt.Printf("  Workflows completed within %s: %d\n", config.Numerator, numeratorCount)
+	fmt.Printf("  Total completed workflows started in last %s: %d\n", config.Denominator, denominatorCount)
 	fmt.Printf("  SLO: %.2f%%\n", slo)
 
 	// Update Prometheus metrics
@@ -112,10 +112,10 @@ func GetSLO(ctx context.Context, esClient *elasticsearch.Client, indexName strin
 // buildElasticsearchAggQuery creates the ES aggregation query to calculate SLO
 func buildElasticsearchAggQuery() map[string]interface{} {
 	// Calculate the time range: workflows that started in the last Y time
-	startTimeThreshold := time.Now().Add(-1 * config.Y).Format(time.RFC3339)
+	startTimeThreshold := time.Now().Add(-1 * config.Denominator).Format(time.RFC3339)
 
 	// X duration in milliseconds for script comparison
-	xMilliseconds := config.X.Milliseconds()
+	xMilliseconds := config.Numerator.Milliseconds()
 
 	return map[string]interface{}{
 		"query": map[string]interface{}{

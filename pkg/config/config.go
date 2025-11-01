@@ -20,7 +20,7 @@ const (
 
 // SLO calculation configuration
 const (
-	X                    = 1 * time.Hour       // Workflows must complete within this duration
-	Y                    = 28 * 24 * time.Hour // Look back period
+	Numerator            = 1 * time.Hour       // Workflows must complete within this duration
+	Denominator          = 28 * 24 * time.Hour // Look back period
 	PrometheusScrapeTime = 3 * time.Second
 )
