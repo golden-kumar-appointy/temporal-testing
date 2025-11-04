@@ -28,18 +28,19 @@ func main() {
 		TaskQueue: config.TaskQueue,
 	}
 
+	ctx := context.Background()
 	counter := 0
-	for range 5000 {
+	for range 2000 {
 		var wg sync.WaitGroup
-		j := 1000
+		j := 500
 		for range j {
 			wg.Add(1)
 			counter++
-			go func() {
+			go func(count int) {
 				defer wg.Done()
 				message := randomString(1000)
-				startWorkflows(context.Background(), c, options, message, counter)
-			}()
+				startWorkflows(ctx, c, options, message, count)
+			}(counter)
 		}
 		wg.Wait()
 		log.Println(counter, "Workflows started")
@@ -50,14 +51,14 @@ func startWorkflows(ctx context.Context, client client.Client, option client.Sta
 	option.ID = fmt.Sprintf("greeting-workflow-%d", value)
 	_, err := client.ExecuteWorkflow(ctx, option, greeting.SayHelloWorkflow, message)
 	if err != nil {
-		log.Fatalln("Unable to execute workflow", err)
+		log.Println("Unable to execute workflow", err)
 	}
 
 	if value%1000 == 0 {
 		option.ID = fmt.Sprintf("error-workflow-%d", value)
 		_, err := client.ExecuteWorkflow(ctx, option, greeting.ErrorWorkflow)
 		if err != nil {
-			log.Fatalln("Unable to error execute workflow", err)
+			log.Println("Unable to error execute workflow", err)
 		}
 	}
 }

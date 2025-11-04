@@ -23,6 +23,7 @@ func init() {
 	prometheus.MustRegister(metrics.SloGauge)
 	prometheus.MustRegister(metrics.SuccessfulWorkflowsGauge)
 	prometheus.MustRegister(metrics.TotalWorkflowsGauge)
+	prometheus.MustRegister(metrics.SloQueryTime)
 }
 
 func main() {

@@ -24,6 +24,11 @@ var (
 		Help: "Percentage of successful workflow executions completed within " + config.Numerator.String(),
 	})
 
+	SloQueryTime = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "temporal_slo_query_time",
+		Help: "Time taken to execute Elasticsearch query",
+	})
+
 	SuccessfulWorkflowsGauge = prometheus.NewGauge(prometheus.GaugeOpts{
 		Name: "temporal_slo_successful_workflows",
 		Help: "Number of successful workflows completed within " + config.Numerator.String() + " in the last " + config.Denominator.String(),
@@ -51,6 +56,7 @@ type ElasticsearchAggResponse struct {
 // This uses server-side filtering and aggregation for optimal performance
 func GetSLO(ctx context.Context, esClient *elasticsearch.Client, indexName string) error {
 	// Build aggregation query
+	start := time.Now()
 	query := buildElasticsearchAggQuery()
 
 	// Execute search with aggregations
@@ -100,9 +106,11 @@ func GetSLO(ctx context.Context, esClient *elasticsearch.Client, indexName strin
 	fmt.Printf("  Workflows completed within %s: %d\n", config.Numerator, numeratorCount)
 	fmt.Printf("  Total completed workflows started in last %s: %d\n", config.Denominator, denominatorCount)
 	fmt.Printf("  SLO: %.2f%%\n", slo)
+	fmt.Printf("  Query time: %s\n", time.Since(start))
 
 	// Update Prometheus metrics
 	SloGauge.Set(slo)
+	SloQueryTime.Set(float64(time.Since(start).Milliseconds()))
 	SuccessfulWorkflowsGauge.Set(float64(numeratorCount))
 	TotalWorkflowsGauge.Set(float64(denominatorCount))
 
